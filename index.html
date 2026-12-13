@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>旅行地图册</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="home-body">
+  <div id="homeApp" class="app-locked">
+    <header class="home-header">
+      <div class="home-header-inner">
+        <div class="home-brand">旅行地图册</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="home-count" id="tripCount"></div>
+          <button type="button" class="logout-btn" id="btnLogout">退出</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="home-container">
+      <p class="home-intro">把每次全家出行的路线、吃喝与备选店放到同一张地图上，出门点开直接走。</p>
+      <div class="trip-list" id="tripList"></div>
+      <div class="upcoming-box">
+        <strong>下一站待添加</strong>
+        之后去成都、厦门或潮汕，也会按同样的地图形式收进这里。
+      </div>
+    </main>
+  </div>
+
+  <script src="data/vault.enc.js"></script>
+  <script src="assets/auth.js"></script>
+  <script>
+    const chev = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>`;
+
+    window.TravelAuth.requireAuth(vaultData => {
+      const app = document.getElementById("homeApp");
+      app.classList.remove("app-locked");
+
+      const listEl = document.getElementById("tripList");
+      const trips = vaultData.tripsIndex || [];
+      document.getElementById("tripCount").textContent = `${trips.length} 份行程`;
+      document.getElementById("btnLogout").addEventListener("click", () => window.TravelAuth.logout());
+
+      listEl.innerHTML = "";
+      trips.forEach(t => {
+        const a = document.createElement("a");
+        a.className = "trip-row";
+        a.href = `trip.html?id=${encodeURIComponent(t.id)}`;
+        a.innerHTML = `
+          <div class="trip-row-top">
+            <h2 class="trip-city">${t.city} ${t.duration}</h2>
+            <span class="trip-dates">${t.dateRange}</span>
+          </div>
+          <div class="trip-sub">${t.region}，${t.travelers}，${t.pace}</div>
+          <p class="trip-summary">${t.summary}</p>
+          <div class="trip-chips">${(t.highlights || []).map(h => `<span>${h}</span>`).join("")}</div>
+          <div class="trip-open-bar">
+            <span>查看每日路线与地图</span>
+            <span class="trip-open-action">打开 ${chev}</span>
+          </div>
+        `;
+        listEl.appendChild(a);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Local plaintext itineraries (never commit to public repository)
+private-data/
+*.bak
+.DS_Store
+Thumbs.db
