@@ -75,6 +75,13 @@
         <div class="mobile-day-strip" id="mobileDayStrip"></div>
       </div>
 
+      <div class="transit-legend" id="transitLegend" aria-label="交通方式图例">
+        <span class="t-leg-item"><i class="t-swatch metro"></i>地铁</span>
+        <span class="t-leg-item"><i class="t-swatch walk"></i>步行</span>
+        <span class="t-leg-item"><i class="t-swatch taxi"></i>打车</span>
+        <span class="t-leg-item"><i class="t-swatch alt-dot"></i>备选店</span>
+      </div>
+
       <div class="map-controls">
         <button type="button" class="ctrl-btn" id="btnFit" title="回到全览">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
@@ -201,12 +208,46 @@
       hm.addTo(layerGroups.hotel);
       markersById["hotel"] = hm;
 
+      const TRANSIT_STYLES = {
+        metro: { label: "地铁", color: "#0066ff", weight: 4.5, opacity: 0.9,  dashArray: null },
+        walk:  { label: "步行", color: "#0a7b50", weight: 4,   opacity: 0.9,  dashArray: "2, 8" },
+        taxi:  { label: "打车", color: "#d97706", weight: 4,   opacity: 0.9,  dashArray: "10, 7" },
+        bus:   { label: "公交", color: "#d97706", weight: 4,   opacity: 0.9,  dashArray: "10, 7" }
+      };
+
+      function addLegLine(rg, fromPt, toPt, transitObj, labelTitle) {
+        if (!fromPt || !toPt) return;
+        if (Math.abs(fromPt[0] - toPt[0]) < 1e-5 && Math.abs(fromPt[1] - toPt[1]) < 1e-5) return;
+        const mode = (transitObj && transitObj.mode) || "metro";
+        const st = TRANSIT_STYLES[mode] || TRANSIT_STYLES.metro;
+        const line = L.polyline([fromPt, toPt], {
+          color: st.color,
+          weight: st.weight,
+          opacity: st.opacity,
+          dashArray: st.dashArray,
+          lineCap: "round"
+        });
+        const tipText = transitObj && transitObj.summary
+          ? `${st.label}：${transitObj.summary}`
+          : `${st.label}：${labelTitle}`;
+        line.bindTooltip(tipText, { sticky: true, className: "leg-tip" });
+        if (transitObj && transitObj.detail) {
+          line.bindPopup(`<div class="pop"><div class="pop-time">${labelTitle}</div><h4>${st.label}通行建议</h4><div>${transitObj.detail}</div></div>`);
+        }
+        line.addTo(rg);
+      }
+
       DATA.days.forEach(day => {
-        const mg = L.layerGroup(), rg = L.layerGroup(), coords = [];
-        if (day.loopFromHotel) coords.push([H.lat, H.lng]);
+        const mg = L.layerGroup(), rg = L.layerGroup();
+        let prevPt = [H.lat, H.lng];
+        let prevName = "酒店";
+
         day.stops.forEach(stop => {
-          coords.push([stop.lat, stop.lng]);
-          const m = L.marker([stop.lat, stop.lng], { icon: pinIcon(String(stop.seq), day.color), zIndexOffset: 500 })
+          const curPt = [stop.lat, stop.lng];
+          if (stop.transit) {
+            addLegLine(rg, prevPt, curPt, stop.transit, `${prevName} → ${stop.name}`);
+          }
+          const m = L.marker(curPt, { icon: pinIcon(String(stop.seq), day.color), zIndexOffset: 500 })
             .bindPopup(popupHtml(stop, `${day.tabName} ${stop.time}`));
           m.on("click", () => {
             highlightStop(stop.id);
@@ -214,10 +255,12 @@
           });
           m.addTo(mg);
           markersById[stop.id] = m;
+          prevPt = curPt;
+          prevName = stop.name;
         });
-        if (day.loopToHotel) coords.push([H.lat, H.lng]);
-        if (coords.length >= 2) {
-          L.polyline(coords, { color: day.color, weight: 4, opacity: 0.85, dashArray: day.id === "day1" ? "6, 6" : null }).addTo(rg);
+
+        if (day.returnLeg && day.stops.length > 0) {
+          addLegLine(rg, prevPt, [H.lat, H.lng], day.returnLeg, `${prevName} → 返回酒店`);
         }
         layerGroups.days[day.id] = mg;
         layerGroups.routes[day.id] = rg;
@@ -246,6 +289,14 @@
           block.appendChild(head);
 
           day.stops.forEach(stop => {
+            if (stop.transit) {
+              const tMode = stop.transit.mode || "metro";
+              const tName = tMode === "walk" ? "步行" : (tMode === "taxi" ? "打车" : (tMode === "bus" ? "公交" : "地铁"));
+              const legDiv = document.createElement("div");
+              legDiv.className = "transit-leg";
+              legDiv.innerHTML = `<span class="transit-pill ${tMode}">${tName}</span><span>${stop.transit.summary}</span>`;
+              block.appendChild(legDiv);
+            }
             const row = document.createElement("div");
             row.className = "stop-item";
             row.dataset.stopId = stop.id;
@@ -267,6 +318,14 @@
             row.addEventListener("click", () => focusStop(stop.id));
             block.appendChild(row);
           });
+          if (day.returnLeg) {
+            const rm = day.returnLeg.mode || "metro";
+            const rn = rm === "walk" ? "步行" : (rm === "taxi" ? "打车" : (rm === "bus" ? "公交" : "地铁"));
+            const retDiv = document.createElement("div");
+            retDiv.className = "transit-leg";
+            retDiv.innerHTML = `<span class="transit-pill ${rm}">返程·${rn}</span><span>${day.returnLeg.summary}</span>`;
+            block.appendChild(retDiv);
+          }
           list.appendChild(block);
         });
 

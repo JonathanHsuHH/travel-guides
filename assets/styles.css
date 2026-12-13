@@ -1008,3 +1008,118 @@ body.trip-body {
 }
 
 .logout-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+/* =========================================================
+   TRANSIT MODE STYLING (Metro / Walk / Bus)
+   ========================================================= */
+.transit-leg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 16px 8px 48px;
+  background: #fafafa;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  position: relative;
+}
+
+.transit-leg::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.transit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.transit-pill.metro { background: #e8f1ff; color: #0066ff; }
+.transit-pill.walk  { background: #e8f7f0; color: #0a7b50; }
+.transit-pill.taxi  { background: #fff3e6; color: #d97706; }
+.transit-pill.bus   { background: #fff3e6; color: #d97706; }
+
+.transit-legend {
+  position: absolute;
+  left: 14px;
+  bottom: 18px;
+  z-index: 500;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: var(--shadow-bar);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.t-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.t-swatch {
+  width: 22px;
+  height: 0;
+  display: inline-block;
+}
+
+.t-swatch.metro { border-top: 3.5px solid #0066ff; }
+.t-swatch.walk  { border-top: 3px dotted #0a7b50; }
+.t-swatch.taxi  { border-top: 3px dashed #d97706; }
+.t-swatch.bus   { border-top: 3px dashed #d97706; }
+
+.t-swatch.alt-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6d28d9;
+  border: none;
+}
+
+.leaflet-tooltip.leg-tip {
+  background: rgba(17, 24, 39, 0.9);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11.8px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.2);
+}
+
+@media (max-width: 900px) {
+  .transit-legend {
+    left: 12px;
+    right: auto;
+    bottom: auto;
+    top: calc(106px + env(safe-area-inset-top));
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .transit-leg {
+    padding: 8px 14px 8px 46px;
+  }
+}
