@@ -99,8 +99,8 @@
         <div class="auth-icon" aria-hidden="true">
           <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         </div>
-        <h1>私密旅行地图册</h1>
-        <p class="auth-sub">包含私人出行路线与住宿安排，请输入账号密码查看。</p>
+        <h1>旅行地图册</h1>
+        <p class="auth-sub">请输入账号密码查看行程。</p>
         <form id="authForm" autocomplete="on">
           <label class="auth-field">
             <span>账号</span>
@@ -115,7 +115,7 @@
             <span>在本设备保持登录</span>
           </label>
           <div class="auth-error" id="authError" role="alert"></div>
-          <button type="submit" class="auth-submit" id="authBtn">进入地图册</button>
+          <button type="submit" class="auth-submit" id="authBtn">登录</button>
         </form>
       </div>
     `;
@@ -141,7 +141,7 @@
       } catch (err) {
         errEl.textContent = err.message || "账号或密码不正确";
         btnEl.disabled = false;
-        btnEl.textContent = "进入地图册";
+        btnEl.textContent = "登录";
         passEl.select();
       }
     });
